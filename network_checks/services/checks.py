@@ -54,19 +54,20 @@ def ejecutar_revision_hosts():
     return hosts_revisados
 
 def ping(host):
-    param = '-n' if platform.system().lower() == 'windows' else '-c'
-    cmd = ['ping', param, '4', host]
+    sys = platform.system().lower()
+    if sys == 'windows':
+        cmd = ['ping', '-n', '4', '-w', '2000', host]
+    else:
+        cmd = ['ping', '-c', '4', '-W', '2', host]
     
-    result = subprocess.run(
-        cmd,
-        capture_output=True,
-        text=True
-    )
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+    except (FileNotFoundError, PermissionError, subprocess.TimeoutExpired):
+        return {'estado': 'timeout', 'tiempo': None}
     
     output = result.stdout
-    
-    times = re.findall(r'tiempo[=<]\s*(\d+)\s*m', output, re.IGNORECASE)
-    times = [int(t) for t in times]
+    times = re.findall(r'(?:time|tiempo)[=<]\s*([\d.]+)\s*m', output, re.IGNORECASE)
+    times = [float(t) for t in times]
     
     if times:
         return {
