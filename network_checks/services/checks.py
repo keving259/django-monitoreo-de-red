@@ -46,7 +46,7 @@ def ejecutar_revision_hosts():
             Alerta.objects.create(
                 chequeo=chequeo,
                 nivel='critical',
-                mensaje=resultado.error or 'Host no disponible',
+                mensaje=resultado.mensaje_error or 'Host no disponible',
             )
         
         hosts_revisados += 1
