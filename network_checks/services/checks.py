@@ -15,7 +15,7 @@ class CheckResult:
     estado: str
     tiempo_respuesta_ms: Optional[int]
     mensaje_error: Optional[str] = None
-    
+
 def check_host(host):
     if host.tipo_servicio in ('web', 'api'):
         result = _check_http(host)
@@ -26,8 +26,7 @@ def check_host(host):
         ping_result = ping(host.ip_address)
         if ping_result['estado'] == 'up' and ping_result['tiempo'] is not None:
             result.tiempo_respuesta_ms = ping_result['tiempo']
-    else:
-        return result
+    return result
 
 def ejecutar_revision_hosts():
     hosts_revisados = 0
