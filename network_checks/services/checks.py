@@ -17,15 +17,15 @@ class CheckResult:
     mensaje_error: Optional[str] = None
     
 def check_host(host):
-    ping_result = ping(host.ip_address)
-    result = CheckResult(estado=ping_result['estado'], tiempo_respuesta_ms=ping_result['tiempo'])
+    if host.tipo_servicio in ('web', 'api'):
+        result = _check_http(host)
+    else:
+        result = _check_socket(host)
     
     if result.estado == 'up':
-        if host.tipo_servicio in 'api':
-            return _check_http(host)
-        else:
-            return _check_socket(host)
-        
+        ping_result = ping(host.ip_address)
+        if ping_result['estado'] == 'up' and ping_result['tiempo'] is not None:
+            result.tiempo_respuesta_ms = ping_result['tiempo']
     else:
         return result
 
@@ -148,7 +148,7 @@ def _check_socket(host):
         return CheckResult(
             estado='timeout',
             tiempo_respuesta_ms=None,
-            mensaje_error=f'Tiempo al conectar con {host.ip_address}:{host.puerto}'
+            mensaje_error=f'Timeout al conectar con {host.ip_address}:{host.puerto}'
         )
     
     except OSError as e:
