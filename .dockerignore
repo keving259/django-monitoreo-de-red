@@ -1,0 +1,30 @@
+# Git
+.git
+.gitignore
+
+# Editores
+.vscode
+
+# Entornos virtuales
+.venv
+venv
+
+# Python
+__pycache__
+*.py[cod]
+
+# Bases de datos locales
+*.sqlite3
+
+# Variables de entorno
+.env
+.env.*
+
+# Pruebas
+.pytest_cache
+.coverage
+htmlcov
+
+# Archivos estáticos generados
+staticfiles
+docs/
