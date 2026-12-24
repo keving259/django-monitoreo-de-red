@@ -58,5 +58,23 @@ jobs:
                 
             - name: Django system check
               run: python manage.py check
+            
+            - name: Collect static files
+              run: python manage.py collecstatic --noinput
+              env:
+                DEBUG: "False"
+              
             - name: Run tests
               run: python -m pytest -v -p no:cacheprovider
+            
+            - name: Build Docker image
+              run: docker build -t monitoreo-red-ci .
+              
+            - name: Verify static files inside Docker
+              run: |
+                docker run --rm \
+                -e SECRET_KEY=ci-only-secret-key \
+                -e DEBUG=False \
+                -e ALLOWED_HOSTS=localhost \
+                monitoreo-red-ci \
+                python manage.py collectstatic --noinput
