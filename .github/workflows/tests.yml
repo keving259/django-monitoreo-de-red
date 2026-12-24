@@ -60,7 +60,7 @@ jobs:
               run: python manage.py check
             
             - name: Collect static files
-              run: python manage.py collecstatic --noinput
+              run: python manage.py collectstatic --noinput
               env:
                 DEBUG: "False"
               
