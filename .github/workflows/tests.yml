@@ -57,6 +57,6 @@ jobs:
                 EOF
                 
             - name: Django system check
-              run: python manage.py ch
+              run: python manage.py check
             - name: Run tests
               run: python -m pytest -v -p no:cacheprovider
