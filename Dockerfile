@@ -13,6 +13,8 @@ RUN addgroup --system app && adduser --system --ingroup app app
 
 COPY --chown=app:app . .
 
+RUN mkdir -p /app/staticfiles && chown app:app /app/staticfiles
+
 USER app
 
 EXPOSE 8000
