@@ -3,7 +3,6 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from rest_framework.test import APIClient
 from network_checks.models import Host
-from datetime import time
 from unittest.mock import patch, MagicMock
 from network_checks.services.checks import ping
 
@@ -50,7 +49,7 @@ def host_test(admin_user):
         ip_address = '127.0.0.1',
         tipo_servicio = 'api',
         puerto = 8000,
-        intervalo_chequeo=time(0, 5, 0),
+        intervalo_chequeo=300,
         propietario = admin_user,
         activo = True
     )
@@ -71,7 +70,7 @@ def test_solo_monitoreo_no_puede_crear_host(monitoring_user, host_test):
         'activo': True
     }
     
-    response = client.post('/hosts/', data, format='json')
+    response = client.post('/api/hosts/', data, format='json')
     
     assert response.status_code == 403
 
@@ -86,13 +85,12 @@ def test_administrador_puede_crear_host(admin_user, host_test):
         'ip_address' : '192.168.1.1',
         'tipo_servicio' : 'custom',
         'puerto' : 8000,
-        'intervalo_chequeo' : time(0, 5, 0),
+        'intervalo_chequeo' : 300,
         'activo': True
     }
     
-    response = client.post('/hosts/', data, format='json')
+    response = client.post('/api/hosts/', data, format='json')
     
-    print(response.data)
     assert response.status_code == 201
 
 @pytest.mark.django_db
@@ -104,7 +102,7 @@ def test_sistema_no_puede_editar_host_ajeno(system_user, system_user_2):
         ip_address='192.168.1.10',
         tipo_servicio='ssh',
         puerto=22,
-        intervalo_chequeo=time(0, 5, 0),
+        intervalo_chequeo=300,
         propietario=system_user,
         activo=True
     )
@@ -113,7 +111,7 @@ def test_sistema_no_puede_editar_host_ajeno(system_user, system_user_2):
     client.force_authenticate(user=system_user_2)
     
     response = client.patch(
-        f'/hosts/{host.id}/',
+        f'/api/hosts/{host.id}/',
         {'nombre' : 'Intento de hack'},
         format='json'
     )
@@ -122,7 +120,10 @@ def test_sistema_no_puede_editar_host_ajeno(system_user, system_user_2):
 
 def test_ping_detecta_host_activo():
     with patch('network_checks.services.checks.subprocess.run') as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
+        mock_run.return_value = MagicMock(
+            returncode=0, 
+            stdout='64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=10.5 ms'
+        )
         
         result = ping('127.0.0.1')
         
@@ -131,7 +132,7 @@ def test_ping_detecta_host_activo():
 
 def test_ping_detecta_host_caido():
     with patch('network_checks.services.checks.subprocess.run') as mock_run:
-        mock_run.return_value = MagicMock(returncode=1)
+        mock_run.return_value = MagicMock(returncode=1, stdout='Request timed out.')
         
         result = ping('192.168.1.99')
         
